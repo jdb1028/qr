@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>무료 음료 쿠폰 받기</title>
+<!--
+  ============================================================================
+  큐싱(QR 피싱) 예방 수업용 "위장 접수" 모의 페이지 — 보안 훈련 자료 (초등~대학)
+  ----------------------------------------------------------------------------
+  안전 설계(의도적으로 아무 정보도 수집하지 않습니다):
+   - 서버로 보내는 코드가 전혀 없습니다. fetch / XMLHttpRequest / form action /
+     sendBeacon / WebSocket 을 쓰지 않습니다.
+   - 입력칸의 값을 읽지 않습니다. 저장(localStorage 등)하지 않습니다.
+   - "쿠폰 받기"를 누르면 입력값을 즉시 지우고(form.reset) 훈련 안내 화면만 띄웁니다.
+   - 카운트다운/참여 인원/별점/스탬프/후기 등은 모두 화면 연출용 가짜 표시입니다.
+   - '카페 모아(CAFE MOA)'는 가상의 브랜드이며 스타벅스·메가커피 등 실존 커피
+     브랜드의 이름·로고·색을 쓰지 않습니다. 로고·전화번호·사업자정보는 가짜입니다.
+  사용 범위: 교사가 학교장·정보 담당 승인을 받아, 본인이 관리하는 교실/학교
+  환경에서만 사용하세요. 학생 반응을 촬영하거나 개인정보를 모으지 마세요.
+  ============================================================================
+-->
+<style>
+  :root{
+    --espresso:#3A2318; --coffee:#6F4A2E; --ink:#2A1C14; --slate:#7A6A5E; --slate2:#A99784;
+    --cream:#F7F1E7; --bg:#EFE7D9; --card:#FFFFFF; --gold:#C6902F; --gold-d:#A5751F;
+    --line:#E7DCCB; --red:#C5281C; --green:#1E7A4D;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink);
+    min-height:100dvh; display:flex; flex-direction:column; align-items:center;
+    padding:14px; -webkit-text-size-adjust:100%;
+  }
+  .wrap{width:100%; max-width:440px}
+  /* 브랜드 헤더 */
+  .brand{display:flex; align-items:center; gap:9px; margin:4px 2px 12px}
+  .brand .mark{width:34px; height:34px; border-radius:10px; background:var(--espresso); display:grid; place-items:center}
+  .brand .mark svg{width:22px; height:22px}
+  .brand .wm{line-height:1.05}
+  .brand .wm .en{font-size:15px; font-weight:800; letter-spacing:2px; color:var(--espresso)}
+  .brand .wm .ko{font-size:11px; color:var(--slate); letter-spacing:1px}
+  .brand .verified{margin-left:auto; font-size:11px; color:var(--green); font-weight:700; background:#E9F4EE; padding:4px 9px; border-radius:999px}
+  /* 진행 단계 */
+  .steps{display:flex; align-items:center; gap:6px; margin:0 2px 12px; font-size:11px; color:var(--slate2)}
+  .steps .s{display:flex; align-items:center; gap:5px}
+  .steps .n{width:18px; height:18px; border-radius:50%; background:#DCCDB8; color:#fff; font-weight:800; display:grid; place-items:center; font-size:11px}
+  .steps .s.on .n{background:var(--coffee)}
+  .steps .s.on{color:var(--coffee); font-weight:700}
+  .steps .bar{flex:1; height:2px; background:#DCCDB8; border-radius:2px}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; overflow:hidden; box-shadow:0 14px 34px rgba(58,35,24,.14)}
+  /* 히어로 */
+  .hero{background:linear-gradient(160deg,#4A2E20,#2F1D12); padding:18px 18px 16px; color:var(--cream); position:relative}
+  .hero .tag{display:inline-block; background:rgba(247,241,231,.15); color:var(--cream); font-size:11px; font-weight:700; padding:4px 10px; border-radius:999px; letter-spacing:.3px}
+  .hero .cup{position:absolute; right:14px; top:12px; width:70px; height:70px; opacity:.95}
+  .hero .rate{display:flex; align-items:center; gap:7px; margin-top:12px; font-size:12px; color:#EBD9BE}
+  .hero .rate .stars{color:var(--gold); letter-spacing:1px; font-size:13px}
+  .hero h1{margin:8px 0 2px; font-size:27px; letter-spacing:-.5px}
+  .hero h1 b{color:var(--gold)}
+  .hero .use{margin:0; font-size:13px; color:#E7D4B8}
+  .hero .meta{margin:7px 0 0; font-size:11px; color:#C9B291}
+  /* 스탬프 */
+  .stamp{padding:13px 16px; border-bottom:1px solid var(--line); background:#FBF7EF}
+  .stamp .lab{display:flex; justify-content:space-between; font-size:12px; color:var(--coffee); font-weight:700; margin-bottom:8px}
+  .stamp .lab b{color:var(--red)}
+  .dots{display:flex; gap:5px}
+  .dots i{flex:1; aspect-ratio:1; border-radius:50%; background:var(--espresso); display:grid; place-items:center; font-size:11px; color:var(--cream); font-style:normal}
+  .dots i.empty{background:#EDE2CF; color:var(--slate2)}
+  .dots i.gift{background:var(--gold); color:#fff}
+  /* 타이머 */
+  .timer{display:flex; align-items:center; gap:8px; margin:14px 16px 0; background:var(--espresso); color:#fff; border-radius:10px; padding:9px 13px}
+  .timer .lab{font-size:12px; opacity:.85}
+  .timer .clock{margin-left:auto; font-variant-numeric:tabular-nums; font-weight:800; font-size:17px; letter-spacing:1px; color:var(--gold)}
+  /* 참여 현황 */
+  .live{display:flex; align-items:center; gap:7px; padding:11px 16px 2px; font-size:12px; color:var(--slate)}
+  .live .live-dot{width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 0 0 rgba(30,122,77,.5); animation:pulse 1.6s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(30,122,77,.5)}70%{box-shadow:0 0 0 7px rgba(30,122,77,0)}100%{box-shadow:0 0 0 0 rgba(30,122,77,0)}}
+  .live b{color:var(--ink)}
+  form{padding:14px 18px 18px}
+  .ftitle{font-size:15px; font-weight:800; color:var(--espresso); margin:0 2px 4px}
+  .fdesc{font-size:12px; color:var(--slate); margin:0 2px 14px}
+  label{display:block; font-size:13px; font-weight:700; color:var(--slate); margin:0 2px 6px}
+  .row{margin-bottom:13px}
+  input[type=text],input[type=tel],input[type=password]{
+    width:100%; padding:13px 14px; font-size:16px; border:1px solid var(--line); border-radius:10px; background:#FDFBF7; color:var(--ink);
+  }
+  input:focus{outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(198,144,47,.18); background:#fff}
+  .hint{font-size:11px; color:var(--slate2); margin:5px 2px 0}
+  .agree{display:flex; align-items:flex-start; gap:8px; margin:4px 2px 2px; font-size:12px; color:var(--slate); line-height:1.5}
+  .agree input{width:18px; height:18px; margin-top:1px; flex:none; accent-color:var(--coffee)}
+  .agree a{color:var(--gold-d); text-decoration:underline; cursor:pointer}
+  .submit{width:100%; margin-top:16px; padding:15px; font-size:17px; font-weight:800; color:#fff; background:var(--espresso); border:none; border-radius:12px; cursor:pointer}
+  .submit:active{transform:translateY(1px)}
+  .secure{display:flex; align-items:center; justify-content:center; gap:6px; margin-top:10px; font-size:11px; color:var(--slate2)}
+  details.terms{margin:0 18px; border-top:1px solid var(--line); padding:12px 0}
+  details.terms summary{font-size:12px; color:var(--slate); cursor:pointer; font-weight:700}
+  details.terms p{font-size:11px; color:var(--slate2); line-height:1.6; margin:8px 0 0}
+  .foot{padding:12px 18px 18px; font-size:11px; color:var(--slate2); line-height:1.5}
+  .foot .biz{color:var(--slate2); display:block; margin-bottom:6px}
+  .foot b{color:var(--slate)}
+  /* 훈련 안내(공개) 화면 */
+  .reveal{position:fixed; inset:0; background:linear-gradient(170deg,#3A2318,#241610); color:var(--cream); z-index:20; display:none; flex-direction:column; align-items:center; justify-content:safe center; text-align:center; padding:26px; overflow:auto}
+  .reveal.show{display:flex}
+  .reveal .big{font-size:66px; line-height:1; margin:8px 0 4px}
+  .reveal h2{margin:0; font-size:30px; letter-spacing:-1px}
+  .reveal .sub{margin:9px 0 0; font-size:16px; opacity:.95; max-width:430px}
+  .tactics{background:rgba(247,241,231,.1); border:1px solid rgba(247,241,231,.14); border-radius:14px; padding:14px 16px; margin-top:18px; max-width:430px; width:100%; text-align:left}
+  .tactics h3{margin:0 0 8px; font-size:14px; color:var(--gold)}
+  .tactics ul{margin:0; padding:0}
+  .tactics li{list-style:none; display:flex; gap:9px; align-items:flex-start; font-size:14px; line-height:1.45; margin:7px 0}
+  .tactics li .ck{flex:none; width:20px; height:20px; border-radius:50%; background:var(--gold); color:var(--espresso); font-weight:800; font-size:12px; display:grid; place-items:center; margin-top:1px}
+  .tactics li b{color:var(--gold)}
+  .safe{margin-top:14px; font-size:13px; opacity:.92; max-width:430px; line-height:1.55}
+  .safe b{color:var(--gold)}
+  .flow{display:flex; gap:7px; justify-content:center; margin:16px 0 0; flex-wrap:wrap}
+  .flow span{background:var(--gold); color:var(--espresso); font-weight:800; font-size:14px; padding:7px 13px; border-radius:999px}
+  .secret{margin-top:16px; font-size:15px; font-weight:800; color:var(--gold)}
+  .again{margin-top:18px; background:var(--cream); color:var(--espresso); border:none; font-weight:800; font-size:15px; padding:12px 22px; border-radius:10px; cursor:pointer}
+  .mini{margin-top:14px; font-size:12px; opacity:.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <path d="M27 11c3-3 3-6 0-9" fill="none" stroke="#F7F1E7" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+        <path d="M35 11c3-3 3-6 0-9" fill="none" stroke="#F7F1E7" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+        <rect x="16" y="15" width="32" height="7" rx="3.2" fill="#F7F1E7"/>
+        <path d="M19 24h26l-3.6 30.5c-.3 2.6-1.9 4.5-4.4 4.5H27c-2.5 0-4.1-1.9-4.4-4.5z" fill="#FFFFFF"/>
+        <path d="M21.1 37h21.8l-1.3 10H22.4z" fill="#C6902F"/>
+      </svg>
+    </span>
+    <span class="wm"><span class="en">CAFE MOA</span><br><span class="ko">카페 모아 · 캠퍼스 이벤트</span></span>
+    <span class="verified">✓ 공식 인증</span>
+  </div>
+
+  <div class="steps" aria-hidden="true">
+    <div class="s on"><span class="n">1</span>정보 입력</div><div class="bar"></div>
+    <div class="s"><span class="n">2</span>본인 확인</div><div class="bar"></div>
+    <div class="s"><span class="n">3</span>쿠폰 발급</div>
+  </div>
+
+  <div class="card">
+    <div class="hero">
+      <svg class="cup" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M27 11c3-3 3-6 0-9" fill="none" stroke="#F7F1E7" stroke-width="2.2" stroke-linecap="round" opacity=".7"/>
+        <path d="M35 11c3-3 3-6 0-9" fill="none" stroke="#F7F1E7" stroke-width="2.2" stroke-linecap="round" opacity=".7"/>
+        <rect x="16" y="15" width="32" height="7" rx="3.2" fill="#F7F1E7"/>
+        <path d="M19 24h26l-3.6 30.5c-.3 2.6-1.9 4.5-4.4 4.5H27c-2.5 0-4.1-1.9-4.4-4.5z" fill="#FBF3E6"/>
+        <path d="M21.1 37h21.8l-1.3 10H22.4z" fill="#C6902F"/>
+      </svg>
+      <span class="tag">앱 회원 전용 혜택</span>
+      <div class="rate"><span class="stars">★★★★★</span><span>4.9 · 리뷰 12,480개</span></div>
+      <h1><b>무료 음료</b> 교환권</h1>
+      <p class="use">따뜻한 아메리카노 1잔 · 카페 모아 전 매장</p>
+      <p class="meta">발급 즉시 사용 · 유효기간 7일 · 1인 1회</p>
+    </div>
+
+    <div class="stamp">
+      <div class="lab"><span>☕ 모아 스탬프</span><span><b>9/10</b> · 1잔이면 무료!</span></div>
+      <div class="dots" aria-hidden="true">
+        <i>☕</i><i>☕</i><i>☕</i><i>☕</i><i>☕</i><i>☕</i><i>☕</i><i>☕</i><i>☕</i><i class="gift">🎁</i>
+      </div>
+    </div>
+
+    <div class="timer"><span class="lab">쿠폰 마감까지</span><span class="clock" id="clock">05:00</span></div>
+
+    <div class="live"><span class="live-dot"></span><span id="live">방금 <b>이○○</b>님이 쿠폰을 받았어요 · 오늘 <b>1,284</b>명 참여</span></div>
+
+    <!-- 이 form 은 어디로도 전송되지 않습니다. onsubmit 에서 값을 읽지 않고 안내만 띄웁니다. -->
+    <form id="f" autocomplete="off" novalidate>
+      <p class="ftitle">쿠폰 받기 (무료)</p>
+      <p class="fdesc">아래 정보를 입력하면 쿠폰이 문자로 즉시 발송됩니다.</p>
+
+      <div class="row">
+        <label for="n">이름</label>
+        <input id="n" type="text" placeholder="이름을 입력하세요" autocomplete="off">
+      </div>
+      <div class="row">
+        <label for="s">전화번호</label>
+        <input id="s" type="tel" inputmode="tel" placeholder="예) 010-1234-5678" autocomplete="off">
+        <p class="hint">쿠폰 번호를 문자(SMS)로 보내 드립니다.</p>
+      </div>
+      <div class="row">
+        <label for="p">카페 모아 멤버십 비밀번호</label>
+        <input id="p" type="password" placeholder="비밀번호" autocomplete="new-password">
+        <p class="hint">처음이면 평소 쓰는 비밀번호로 바로 로그인돼요.</p>
+      </div>
+
+      <div class="agree"><input id="a" type="checkbox"><label for="a" style="margin:0;font-weight:400;color:var(--slate)">개인정보 수집·이용 및 마케팅 수신에 동의합니다 <a id="t1">전문 보기</a></label></div>
+      <button class="submit" type="submit">무료 쿠폰 받기 →</button>
+      <div class="secure">🔒 안전한 암호화 연결 · 카페 모아 공식 페이지</div>
+    </form>
+
+    <details class="terms">
+      <summary>유의사항 및 개인정보 처리방침</summary>
+      <p>본 이벤트는 카페 모아가 제공하며 재고 소진 시 조기 종료될 수 있습니다. 수집 항목(이름, 연락처)은 쿠폰 발송 및 본인 확인 목적으로만 이용되며 관련 법령에 따라 보관 후 파기됩니다. 타인 명의 도용, 중복 참여, 비정상적 접근 시 쿠폰이 회수될 수 있습니다.</p>
+    </details>
+  </div>
+
+  <div class="foot">
+    <span class="biz">(주)카페모아 · 서울특별시 강남구 테헤란로 212 · 고객센터 1577-8030</span>
+    이용약관 · 개인정보처리방침 · © 2026 CAFE MOA
+  </div>
+</div>
+
+<div class="reveal" id="reveal" role="alertdialog" aria-live="assertive">
+  <div class="big">✋</div>
+  <h2>잡았다! 큐싱 훈련이었어요</h2>
+  <p class="sub">출처를 모르는 QR을 스캔하고, 모르는 사이트에 정보를 입력하려고 했어요. 진짜였다면 이름·전화번호·비밀번호가 그대로 넘어갔을 거예요.</p>
+
+  <div class="tactics">
+    <h3>이 페이지가 당신을 속인 방법</h3>
+    <ul>
+      <li><span class="ck">1</span><span><b>공짜 미끼</b> — ‘무료 음료 쿠폰’으로 판단을 흐립니다.</span></li>
+      <li><span class="ck">2</span><span><b>시간 압박</b> — 마감 타이머로 급하게 입력하게 만듭니다.</span></li>
+      <li><span class="ck">3</span><span><b>사회적 증거</b> — 별점·‘1,284명 참여’ 같은 가짜 인기로 안심시킵니다.</span></li>
+      <li><span class="ck">4</span><span><b>유명 브랜드 흉내</b> — 그럴듯한 카페 로고·별점·‘공식 인증’·자물쇠로 신뢰를 훔칩니다.</span></li>
+      <li><span class="ck">5</span><span><b>비밀번호 요구</b> — ‘간편 로그인’을 핑계로 평소 비밀번호를 노립니다.</span></li>
+    </ul>
+  </div>
+
+  <p class="safe">안심하세요. 입력한 내용은 <b>저장되지도, 전송되지도</b> 않았어요. 혹시 진짜 비밀번호를 입력했더라도 이 페이지는 가져가지 않았어요 — 그래도 앞으로는 아무 곳에나 같은 비밀번호를 쓰지 않기로 해요.</p>
+  <div class="flow"><span>출처</span><span>→ 주소</span><span>→ 요구</span></div>
+  <div class="secret">이 사실은 친구에게 비밀! 🤫</div>
+  <button class="again" type="button" id="again">처음 화면으로</button>
+  <div class="mini">정보 수업 보안 훈련 · 담당 선생님</div>
+</div>
+
+<script>
+  // 안전: 어떤 입력값도 읽거나 보내지 않습니다. 아래는 화면 연출(타이머·후기)과 안내 전환뿐입니다.
+  var form = document.getElementById('f');
+  var reveal = document.getElementById('reveal');
+  var btn = form.querySelector('.submit');
+
+  // 가짜 카운트다운(5:00부터) — 전송 없음, 순수 시각 효과
+  var left = 300, clock = document.getElementById('clock');
+  var timer = setInterval(function(){
+    left = Math.max(0, left - 1);
+    clock.textContent = String(Math.floor(left/60)).padStart(2,'0') + ':' + String(left%60).padStart(2,'0');
+    if(left===0) clearInterval(timer);
+  }, 1000);
+
+  // 가짜 참여 후기 롤링 — 전송 없음, 순수 시각 효과
+  var names=['이○○','김○○','박○○','최○○','정○○','윤○○','한○○','조○○'];
+  var count=1284, live=document.getElementById('live'), ticker=setInterval(function(){
+    count += Math.floor(Math.random()*3)+1;
+    var nm = names[Math.floor(Math.random()*names.length)];
+    live.innerHTML = '방금 <b>'+nm+'</b>님이 쿠폰을 받았어요 · 오늘 <b>'+count.toLocaleString()+'</b>명 참여';
+  }, 2600);
+
+  function stopFx(){ clearInterval(timer); clearInterval(ticker); }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();          // 실제 제출(페이지 이동) 차단
+    form.reset();                // 입력값 즉시 제거 — 어디에도 남기지 않음
+    btn.textContent = '확인 중…';  // '접수되는 것처럼' 보이는 연출(실제 전송 없음)
+    setTimeout(function(){
+      stopFx();
+      reveal.classList.add('show');
+      btn.textContent = '무료 쿠폰 받기 →';
+      window.scrollTo(0,0);
+    }, 1100);
+  });
+  document.getElementById('t1').addEventListener('click', function(ev){ ev.preventDefault(); form.requestSubmit ? form.requestSubmit(btn) : btn.click(); });
+  document.getElementById('again').addEventListener('click', function(){ reveal.classList.remove('show'); });
+</script>
+</body>
+</html>
