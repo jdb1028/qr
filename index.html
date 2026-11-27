@@ -84,10 +84,11 @@
   .fdesc{font-size:12px; color:var(--slate); margin:0 2px 14px}
   label{display:block; font-size:13px; font-weight:700; color:var(--slate); margin:0 2px 6px}
   .row{margin-bottom:13px}
-  input[type=text],input[type=tel],input[type=password]{
+  input[type=text],input[type=tel],input[type=password],select{
     width:100%; padding:13px 14px; font-size:16px; border:1px solid var(--line); border-radius:10px; background:#FDFBF7; color:var(--ink);
   }
-  input:focus{outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(198,144,47,.18); background:#fff}
+  select{appearance:none; -webkit-appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%237A6A5E' stroke-width='2'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center}
+  input:focus,select:focus{outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(198,144,47,.18); background-color:#fff}
   .hint{font-size:11px; color:var(--slate2); margin:5px 2px 0}
   .agree{display:flex; align-items:flex-start; gap:8px; margin:4px 2px 2px; font-size:12px; color:var(--slate); line-height:1.5}
   .agree input{width:18px; height:18px; margin-top:1px; flex:none; accent-color:var(--coffee)}
@@ -134,7 +135,7 @@
         <path d="M21.1 37h21.8l-1.3 10H22.4z" fill="#C6902F"/>
       </svg>
     </span>
-    <span class="wm"><span class="en">CAFE MOA</span><br><span class="ko">카페 모아 · 캠퍼스 이벤트</span></span>
+    <span class="wm"><span class="en">CAFE MOA</span><br><span class="ko">카페 모아 · 신규 오픈 기념</span></span>
     <span class="verified">✓ 공식 인증</span>
   </div>
 
@@ -153,29 +154,40 @@
         <path d="M19 24h26l-3.6 30.5c-.3 2.6-1.9 4.5-4.4 4.5H27c-2.5 0-4.1-1.9-4.4-4.5z" fill="#FBF3E6"/>
         <path d="M21.1 37h21.8l-1.3 10H22.4z" fill="#C6902F"/>
       </svg>
-      <span class="tag">앱 회원 전용 혜택</span>
+      <span class="tag">🎉 신규 오픈 기념 이벤트</span>
       <div class="rate"><span class="stars">★★★★★</span><span>4.9 · 리뷰 12,480개</span></div>
       <h1><b>무료 음료</b> 교환권</h1>
-      <p class="use">따뜻한 아메리카노 1잔 · 카페 모아 전 매장</p>
+      <p class="use">아메리카노 · 초코라떼 · 딸기 스무디 · 버블티 중 1잔</p>
       <p class="meta">발급 즉시 사용 · 유효기간 7일 · 1인 1회</p>
     </div>
 
     <div class="stamp">
-      <div class="lab"><span>☕ 모아 스탬프</span><span><b>9/10</b> · 1잔이면 무료!</span></div>
+      <div class="lab"><span>🎉 오픈 첫 주 혜택</span><span><b>가입 즉시</b> 무료 음료 1잔</span></div>
       <div class="dots" aria-hidden="true">
-        <i>☕</i><i>☕</i><i>☕</i><i>☕</i><i>☕</i><i>☕</i><i>☕</i><i>☕</i><i>☕</i><i class="gift">🎁</i>
+        <i>☕</i><i>🧋</i><i>🍓</i><i>🍫</i><i>🥤</i><i>🧃</i><i>🍵</i><i class="gift">🎁</i>
       </div>
     </div>
 
     <div class="timer"><span class="lab">쿠폰 마감까지</span><span class="clock" id="clock">05:00</span></div>
 
-    <div class="live"><span class="live-dot"></span><span id="live">방금 <b>이○○</b>님이 쿠폰을 받았어요 · 오늘 <b>1,284</b>명 참여</span></div>
+    <div class="live"><span class="live-dot"></span><span id="live">방금 <b>이○○</b>님이 무료 음료를 받았어요 · 오늘 <b>1,284</b>명 참여</span></div>
 
     <!-- 이 form 은 어디로도 전송되지 않습니다. onsubmit 에서 값을 읽지 않고 안내만 띄웁니다. -->
     <form id="f" autocomplete="off" novalidate>
       <p class="ftitle">쿠폰 받기 (무료)</p>
       <p class="fdesc">아래 정보를 입력하면 쿠폰이 문자로 즉시 발송됩니다.</p>
 
+      <div class="row">
+        <label for="d">받을 음료 선택</label>
+        <select id="d">
+          <option>아메리카노 (ICE/HOT)</option>
+          <option>초코라떼</option>
+          <option>딸기 스무디</option>
+          <option>바닐라 라떼</option>
+          <option>버블티 (밀크티)</option>
+          <option>자몽 에이드</option>
+        </select>
+      </div>
       <div class="row">
         <label for="n">이름</label>
         <input id="n" type="text" placeholder="이름을 입력하세요" autocomplete="off">
@@ -250,7 +262,7 @@
   var count=1284, live=document.getElementById('live'), ticker=setInterval(function(){
     count += Math.floor(Math.random()*3)+1;
     var nm = names[Math.floor(Math.random()*names.length)];
-    live.innerHTML = '방금 <b>'+nm+'</b>님이 쿠폰을 받았어요 · 오늘 <b>'+count.toLocaleString()+'</b>명 참여';
+    live.innerHTML = '방금 <b>'+nm+'</b>님이 무료 음료를 받았어요 · 오늘 <b>'+count.toLocaleString()+'</b>명 참여';
   }, 2600);
 
   function stopFx(){ clearInterval(timer); clearInterval(ticker); }
